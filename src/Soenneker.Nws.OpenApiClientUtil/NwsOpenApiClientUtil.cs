@@ -18,9 +18,10 @@ public sealed class NwsOpenApiClientUtil : INwsOpenApiClientUtil
 
     public NwsOpenApiClientUtil(INwsOpenApiHttpClient httpClientUtil)
     {
-        _client = new AsyncSingleton<NwsOpenApiClient>(async token =>
+        _client = new AsyncSingleton<NwsOpenApiClient>(httpClientUtil, static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token)
+            var clientProvider = (INwsOpenApiHttpClient)state;
+            HttpClient httpClient = await clientProvider.Get(token)
                                                         .NoSync();
             
             var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
