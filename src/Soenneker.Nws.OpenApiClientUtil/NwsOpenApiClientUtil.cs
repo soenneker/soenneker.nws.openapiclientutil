@@ -14,6 +14,7 @@ namespace Soenneker.Nws.OpenApiClientUtil;
 /// <inheritdoc cref="INwsOpenApiClientUtil" />
 public sealed class NwsOpenApiClientUtil : INwsOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<NwsOpenApiClient> _client;
 
     public NwsOpenApiClientUtil(INwsOpenApiHttpClient httpClientUtil)
@@ -24,7 +25,7 @@ public sealed class NwsOpenApiClientUtil : INwsOpenApiClientUtil
             HttpClient httpClient = await clientProvider.Get(token)
                                                         .NoSync();
             
-            var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
+            var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient);
 
             return new NwsOpenApiClient(requestAdapter);
         });
